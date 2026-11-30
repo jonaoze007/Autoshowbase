@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoShowBase | Designed by Jbryan Consulting</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<style>
+  :root{ --gold:#f5b301; }
+  body{ background:#0f0f0f; color:#fff; font-family:'Segoe UI',sans-serif; }
+  .flex-showroom{ display:flex; flex-wrap:wrap; gap:20px; justify-content:center; }
+  .car-card{ flex:1 1 300px; max-width:380px; background:#1a1a1a; border-radius:16px; overflow:hidden; cursor:pointer; transition:.3s; }
+  .car-card:hover{ transform:translateY(-6px); box-shadow:0 15px 30px rgba(245,179,1,.25); }
+  .car-card img{ width:100%; height:230px; object-fit:cover; }
+  .price{ color:var(--gold); font-weight:800; font-size:1.3rem; }
+  .btn-gold{ background:var(--gold); color:#000; font-weight:700; border-radius:50px; padding:12px 28px; border:none; }
+  .btn-gold:hover{ background:#ffcc33; color:#000; }
+  .hero{ background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.85)), url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200') center/cover; min-height:80vh; display:flex; align-items:center; }
+  .carousel-item img{ height:520px; object-fit:cover; border-radius:16px; }
+  .thumb-row{ display:flex; gap:10px; margin-top:10px; overflow-x:auto; }
+  .thumb-row img{ width:90px; height:65px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid transparent; }
+  .thumb-row img.active{ border-color:var(--gold); }
+  .page{ display:none; } .page.active{ display:block; }
+  @media(max-width:768px){ .carousel-item img{ height:300px; } .hero{ min-height:60vh; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR WITH CLICKABLE JB LOGO -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-black sticky-top px-3">
+  <a href="https://jbryanconsulting.free.je" target="_blank" class="d-flex align-items-center text-decoration-none me-2" title="Visit Jbryan Consulting">
+    <div style="width:42px; height:42px; background:#f5b301; color:#000; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:18px; border:2px solid #fff; box-shadow:0 0 12px rgba(245,179,1,.6);">JB</div>
+    <div class="ms-2 lh-1">
+      <span class="fw-bold text-white" style="font-size:18px">Auto<span style="color:#f5b301">ShowBase</span></span>
+      <span class="d-block" style="font-size:9px; color:#aaa; letter-spacing:1.5px; margin-top:2px">DESIGNED BY JBRYAN CONSULTING</span>
+    </div>
+  </a>
+  <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav"><span class="navbar-toggler-icon"></span></button>
+  <div class="collapse navbar-collapse" id="nav">
+    <div class="navbar-nav ms-auto gap-2 align-items-center">
+      <button class="btn btn-link nav-link text-white" onclick="showPage('home')">Home</button>
+      <button class="btn btn-link nav-link text-white" onclick="showPage('showroom')">Showroom</button>
+      <button id="uploadBtn" class="btn btn-warning rounded-pill fw-bold" style="display:none" onclick="showPage('upload')">+ Upload Car</button>
+      <button id="loginBtn" class="btn btn-outline-light rounded-pill" data-bs-toggle="modal" data-bs-target="#loginModal">Admin Login</button>
+      <button id="logoutBtn" class="btn btn-outline-danger rounded-pill" style="display:none" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- LOGIN MODAL -->
+<div class="modal fade" id="loginModal"><div class="modal-dialog"><div class="modal-content bg-dark text-white">
+  <div class="modal-header"><h5>Admin Login</h5><button class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body">
+    <div class="text-center mb-3"><a href="https://jbryanconsulting.free.je" target="_blank" class="text-decoration-none"><div style="width:55px;height:55px;background:#f5b301;color:#000;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;margin:0 auto">JB</div><small style="color:#f5b301">Jbryan Consulting</small></a></div>
+    <input id="adminUser" class="form-control mb-3" placeholder="Username - administrator">
+    <input id="adminPass" type="password" class="form-control mb-3" placeholder="Password - ******">
+    <button class="btn-gold w-100" onclick="doLogin()">Login</button>
+    <p class="text-center small mt-3" style="color:#f5b301">Designed by Jbryan Consulting</p>
+  </div>
+</div></div></div>
+
+<!-- PAGE 1: HOME -->
+<div id="home" class="page active">
+  <div class="hero"><div class="container">
+    <span class="badge bg-warning text-dark px-3 py-2">LAGOS • NIGERIA</span>
+    <h1 class="display-3 fw-bold mt-3">Find Your Next Car<br>Without Stress.</h1>
+    <p class="lead">Verified cars. 5 real pictures. Pay securely with Paystack.</p>
+    <button class="btn-gold" onclick="showPage('showroom')">Browse Showroom →</button>
+    <button class="btn btn-outline-light rounded-pill px-4 ms-2" onclick="showPage('showroom')">View Cars</button>
+    <p class="small mt-3 text-secondary">Designed by <a href="https://jbryanconsulting.free.je" target="_blank" style="color:#f5b301">Jbryan Consulting</a></p>
+  </div></div>
+  <div class="container py-5"><h3>🔥 Featured This Week</h3><div class="flex-showroom mt-3" id="featured"></div></div>
+</div>
+
+<!-- PAGE 2: SHOWROOM -->
+<div id="showroom" class="page">
+  <div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <h2>Showroom</h2>
+      <input id="searchInput" class="form-control w-auto" placeholder="Search Camry, Corolla..." onkeyup="filterCars()">
+    </div>
+    <div class="flex-showroom mt-4" id="showroomGrid"></div>
+  </div>
+</div>
+
+<!-- PAGE 3: CAR DETAILS + 5 PICTURES SLIDER -->
+<div id="details" class="page">
+  <div class="container py-4">
+    <button class="btn btn-link text-white" onclick="showPage('showroom')">← Back to Showroom</button>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div id="carCarousel" class="carousel slide" data-bs-ride="carousel"><div class="carousel-inner" id="carouselInner"></div>
+          <button class="carousel-control-prev" data-bs-target="#carCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+          <button class="carousel-control-next" data-bs-target="#carCarousel" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+        </div>
+        <div class="thumb-row" id="thumbRow"></div>
+      </div>
+      <div class="col-lg-5">
+        <span class="badge bg-success">Verified • Available</span>
+        <h2 id="detailName" class="mt-2"></h2>
+        <p id="detailDesc" class="text-secondary"></p>
+        <div class="d-flex flex-wrap gap-3 bg-dark p-3 rounded"><span>📅 <b id="detailYear"></b></span><span>⚙️ <b id="detailGear"></b></span><span>⛽ <b id="detailFuel"></b></span></div>
+        <h3 class="price mt-3" id="detailPrice"></h3>
+        <p class="small text-secondary">Inspection at Lekki, Lagos • Delivery nationwide</p>
+        <div class="d-grid gap-2">
+          <button class="btn-gold" onclick="showPage('checkout')">🛒 Order Now - Pay with Paystack</button>
+          <a class="btn btn-success" href="https://wa.me/2348000000000">💬 Chat on WhatsApp</a>
+          <button id="deleteBtn" class="btn btn-danger" style="display:none" onclick="deleteCar()">🗑️ Delete This Car (Admin)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 4: ADMIN UPLOAD -->
+<div id="upload" class="page">
+  <div class="container py-5" style="max-width:750px">
+    <h2>Admin - Upload New Car</h2>
+    <p class="text-secondary">Pick 5 pictures. They will be auto-cropped to fit the showroom. Works for cars, phones, any product.</p>
+    <div class="card bg-dark p-4">
+      <form id="uploadForm" enctype="multipart/form-data">
+        <label>Car Name</label><input name="name" class="form-control mb-3" placeholder="e.g. Toyota Camry 2000" required>
+        <div class="row"><div class="col-6"><label>Price (₦)</label><input name="price" type="number" class="form-control mb-3" placeholder="4500000" required></div>
+        <div class="col-6"><label>Year</label><input name="year" class="form-control mb-3" placeholder="2000" required></div></div>
+        <div class="row"><div class="col-6"><label>Gear</label><select name="gear" class="form-select mb-3"><option>Automatic</option><option>Manual</option></select></div>
+        <div class="col-6"><label>Fuel</label><select name="fuel" class="form-select mb-3"><option>Petrol</option><option>Diesel</option><option>Hybrid</option></select></div></div>
+        <label>Description</label><textarea name="desc" class="form-control mb-3" placeholder="Neatly used, AC chilling..."></textarea>
+        <label class="btn btn-warning w-100 py-3 fw-bold">📸 CLICK TO PICK 5 PICTURES <input type="file" name="images" accept="image/*" multiple hidden onchange="previewImages(event)" required></label>
+        <div id="previewBox" class="d-flex flex-wrap gap-2 mt-3"></div>
+        <button class="btn-gold w-100 mt-4">Publish To Showroom →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 5: CHECKOUT / PAYSTACK -->
+<div id="checkout" class="page">
+  <div class="container py-5" style="max-width:600px">
+    <h2>Checkout</h2>
+    <div class="card bg-dark p-4">
+      <h5 id="checkoutName"></h5><h4 class="price" id="checkoutPrice"></h4>
+      <label>Full Name</label><input id="buyerName" class="form-control mb-3" placeholder="Your name">
+      <label>Email</label><input id="buyerEmail" class="form-control mb-3" placeholder="you@email.com">
+      <label>Phone</label><input id="buyerPhone" class="form-control mb-3" placeholder="080...">
+      <button class="btn-gold w-100" onclick="payWithPaystack()">Pay Securely With Paystack 🔒</button>
+      <p class="small text-center mt-3 text-secondary">Paystack secures your payment. You will get receipt instantly.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER - JBRYAN CONSULTING CLICKABLE -->
+<footer class="bg-black text-center py-4 mt-5" style="border-top:1px solid #222">
+  <a href="https://jbryanconsulting.free.je" target="_blank" class="text-decoration-none">
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
+      <div style="width:32px; height:32px; background:#f5b301; color:#000; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px;">JB</div>
+      <span class="fw-bold text-white">Auto<span style="color:#f5b301">ShowBase</span></span>
+      <span class="text-secondary">|</span>
+      <span class="text-secondary">Designed by</span>
+      <span class="fw-bold" style="color:#f5b301; text-decoration:underline">Jbryan Consulting</span>
+      <span style="color:#f5b301">↗</span>
+    </div>
+  </a>
+  <p class="small text-secondary mt-2 mb-0">© 2026 AutoShowBase • Lagos, Nigeria • All Rights Reserved</p>
+  <a href="https://jbryanconsulting.free.je" target="_blank" class="small" style="color:#f5b301">Visit jbryanconsulting.free.je →</a>
+</footer>
+
+<!-- FLOATING JB BADGE - CLICKABLE -->
+<a href="https://jbryanconsulting.free.je" target="_blank" style="text-decoration:none">
+  <div style="position:fixed; bottom:15px; right:15px; background:#f5b301; color:#000; padding:7px 12px; border-radius:50px; font-size:12px; font-weight:800; z-index:999; box-shadow:0 5px 15px rgba(0,0,0,.4); display:flex; align-items:center; gap:6px;">
+    <span style="width:20px; height:20px; background:#000; color:#f5b301; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px;">JB</span>
+    Designed by Jbryan Consulting ↗
+  </div>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let cars=[], selectedCar=null, selectedIndex=0, isAdmin=false;
+async function loadCars(){ try{ cars=await (await fetch('/api/cars')).json(); }catch(e){ cars=[]; } render(); checkAdmin(); }
+async function checkAdmin(){ try{ let r=await (await fetch('/api/check-admin')).json(); isAdmin=r.isAdmin; }catch(e){ isAdmin=false; }
+  document.getElementById('uploadBtn').style.display=isAdmin?'block':'none';
+  document.getElementById('loginBtn').style.display=isAdmin?'none':'block';
+  document.getElementById('logoutBtn').style.display=isAdmin?'block':'none';
+  document.getElementById('deleteBtn').style.display=isAdmin?'block':'none';
+}
+async function doLogin(){
+  let res=await (await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('adminUser').value,password:document.getElementById('adminPass').value})})).json();
+  if(res.success){ alert('Welcome Admin!'); bootstrap.Modal.getInstance(document.getElementById('loginModal')).hide(); checkAdmin(); showPage('upload'); } else alert(res.msg);
+}
+async function logout(){ await fetch('/api/logout',{method:'POST'}); checkAdmin(); showPage('home'); }
+function showPage(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0,0); }
+function naira(n){ return '₦'+Number(n).toLocaleString(); }
+function render(){
+  let html=cars.map((c,i)=>`<div class="car-card" onclick="openCar(${i})"><img src="${c.imgs[0]}" alt="${c.name}"><div class="p-3"><div class="d-flex justify-content-between"><h5>${c.name}</h5><span class="badge bg-warning text-dark">${c.year}</span></div><p class="text-secondary small">${(c.desc||'').substring(0,60)}...</p><div class="d-flex justify-content-between align-items-center"><span class="price">${naira(c.price)}</span><button class="btn btn-sm btn-light rounded-pill">View →</button></div></div></div>`).join('');
+  document.getElementById('showroomGrid').innerHTML=html; document.getElementById('featured').innerHTML=html;
+}
+function openCar(i){
+  selectedCar=cars[i]; selectedIndex=i;
+  document.getElementById('detailName').innerText=selectedCar.name;
+  document.getElementById('detailDesc').innerText=selectedCar.desc;
+  document.getElementById('detailYear').innerText=selectedCar.year;
+  document.getElementById('detailGear').innerText=selectedCar.gear;
+  document.getElementById('detailFuel').innerText=selectedCar.fuel;
+  document.getElementById('detailPrice').innerText=naira(selectedCar.price);
+  document.getElementById('checkoutName').innerText=selectedCar.name;
+  document.getElementById('checkoutPrice').innerText=naira(selectedCar.price);
+  document.getElementById('carouselInner').innerHTML=selectedCar.imgs.map((s,idx)=>`<div class="carousel-item ${idx===0?'active':''}"><img src="${s}" class="d-block w-100"></div>`).join('');
+  document.getElementById('thumbRow').innerHTML=selectedCar.imgs.map((s,idx)=>`<img src="${s}" class="${idx===0?'active':''}" onclick="goToSlide(${idx},this)">`).join('');
+  checkAdmin(); showPage('details');
+}
+function goToSlide(idx,el){ document.querySelectorAll('.thumb-row img').forEach(x=>x.classList.remove('active')); el.classList.add('active'); new bootstrap.Carousel(document.getElementById('carCarousel')).to(idx); }
+function filterCars(){ let q=document.getElementById('searchInput').value.toLowerCase(); document.querySelectorAll('#showroomGrid .car-card').forEach((card,idx)=>{ card.style.display = cars[idx].name.toLowerCase().includes(q) ? '' : 'none'; }); }
+function previewImages(e){ document.getElementById('previewBox').innerHTML=''; [...e.target.files].slice(0,5).forEach(f=>{ let r=new FileReader(); r.onload=ev=>document.getElementById('previewBox').innerHTML+=`<img src="${ev.target.result}" style="width:120px;height:80px;object-fit:cover;border-radius:8px">`; r.readAsDataURL(f); }); }
+document.getElementById('uploadForm').addEventListener('submit', async e=>{ e.preventDefault(); let fd=new FormData(e.target); let res=await fetch('/api/upload',{method:'POST',body:fd}); let d=await res.json(); if(d.success){ alert('Published!'); loadCars(); showPage('showroom'); } else alert('Login first as Admin'); });
+async function deleteCar(){ if(!confirm('Delete this car?')) return; await fetch('/api/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({index:selectedIndex})}); loadCars(); showPage('showroom'); }
+function payWithPaystack(){
+  let email=document.getElementById('buyerEmail').value; if(!email) return alert('Enter email');
+  PaystackPop.setup({key:'pk_test_YOUR_PAYSTACK_PUBLIC_KEY',email:email,amount:selectedCar.price*100,currency:'NGN',ref:'ASB-'+Date.now(),callback:r=>alert('Payment Successful! Ref: '+r.reference),onClose:()=>alert('Payment cancelled')}).openIframe();
+}
+loadCars();
+</script>
+</body>
+</html>
